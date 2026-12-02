@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- displays site properly based on user's device -->
+
+  <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32x32.png">
+  
+  <title>Frontend Mentor | Tip calculator app</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+
+  <!-- Feel free to remove these styles or customise in your own stylesheet 👍 -->
+  <style>
+    .attribution { font-size: 0.6875rem; text-align: center; }
+    .attribution a { color: hsl(228, 45%, 44%); }
+  </style>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="logo">
+    <img src="./images/logo.svg" alt="SPLITTER">
+  </header>
+
+  <main class="calculator-card">
+    <section class="input-section">
+      <div class="input-group">
+        <label for="bill">Bill</label>
+        <div class="input-wrapper">
+          <img src="./images/icon-dollar.svg" alt="" class="input-icon">
+          <input type="number" id="bill" placeholder="0" min="0" step="0.01">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Select Tip %</label>
+        <div class="tip-grid">
+          <button type="button" class="tip-btn" data-tip="5">5%</button>
+          <button type="button" class="tip-btn" data-tip="10">10%</button>
+          <button type="button" class="tip-btn" data-tip="15">15%</button>
+          <button type="button" class="tip-btn" data-tip="25">25%</button>
+          <button type="button" class="tip-btn" data-tip="50">50%</button>
+          <input type="number" id="custom-tip" placeholder="Custom" min="0">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <div class="label-row">
+          <label for="people">Number Of People</label>
+          <span class="error-msg" id="people-error">Can't be zero</span>
+        </div>
+        <div class="input-wrapper" id="people-wrapper">
+          <img src="./images/icon-person.svg" alt="" class="input-icon">
+          <input type="number" id="people" placeholder="0" min="1">
+        </div>
+      </div>
+    </section>
+
+    <section class="output-section">
+      <div>
+        <div class="result-row">
+          <div class="result-label">
+            <p class="title">Tip Amount</p>
+            <p class="subtitle">/ person</p>
+          </div>
+          <div class="result-value" id="tip-amount">$0.00</div>
+        </div>
+
+        <div class="result-row">
+          <div class="result-label">
+            <p class="title">Total</p>
+            <p class="subtitle">/ person</p>
+          </div>
+          <div class="result-value" id="total-amount">$0.00</div>
+        </div>
+      </div>
+      <button type="button" id="reset-btn" disabled>RESET</button>
+    </section>
+  </main>
+
+  <script>
+    const bill = document.getElementById('bill');
+    const tipBtns = document.querySelectorAll('.tip-btn');
+    const customTip = document.getElementById('custom-tip');
+    const people = document.getElementById('people');
+    const peopleWrapper = document.getElementById('people-wrapper');
+    const peopleError = document.getElementById('people-error');
+    const tipDisplay = document.getElementById('tip-amount');
+    const totalDisplay = document.getElementById('total-amount');
+    const resetBtn = document.getElementById('reset-btn');
+
+    let billVal = 0, tipPct = 0, peopleVal = 0;
+
+    function update() {
+      if (resetBtn) {
+        resetBtn.disabled = !(billVal > 0 || tipPct > 0 || peopleVal > 0 || bill.value !== '' || customTip.value !== '' || people.value !== '');
+      }
+
+      const isZero = people && people.value !== '' && peopleVal <= 0;
+      if (peopleError) peopleError.classList.toggle('visible', Boolean(isZero));
+      if (peopleWrapper) peopleWrapper.classList.toggle('error', Boolean(isZero));
+      if (isZero) return;
+
+      if (billVal > 0 && peopleVal > 0) {
+        const tip = (billVal * (tipPct / 100)) / peopleVal;
+        const total = (billVal / peopleVal) + tip;
+        if (tipDisplay) tipDisplay.textContent = '$' + tip.toFixed(2);
+        if (totalDisplay) totalDisplay.textContent = '$' + total.toFixed(2);
+      } else {
+        if (tipDisplay) tipDisplay.textContent = '$0.00';
+        if (totalDisplay) totalDisplay.textContent = '$0.00';
+      }
+    }
+
+    if (bill) {
+      bill.addEventListener('input', () => {
+        billVal = parseFloat(bill.value) || 0;
+        update();
+      });
+    }
+
+    if (customTip) {
+      customTip.addEventListener('input', () => {
+        tipBtns.forEach(b => b.classList.remove('active'));
+        tipPct = parseFloat(customTip.value) || 0;
+        update();
+      });
+    }
+
+    if (people) {
+      people.addEventListener('input', () => {
+        peopleVal = parseInt(people.value, 10) || 0;
+        update();
+      });
+    }
+
+    tipBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tipBtns.forEach(b => b.classList.remove('active'));
+        if (customTip) customTip.value = '';
+        btn.classList.add('active');
+        tipPct = parseFloat(btn.dataset.tip) || 0;
+        update();
+      });
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (bill) bill.value = '';
+        if (customTip) customTip.value = '';
+        if (people) people.value = '';
+        tipBtns.forEach(b => b.classList.remove('active'));
+        if (peopleError) peopleError.classList.remove('visible');
+        if (peopleWrapper) peopleWrapper.classList.remove('error');
+        billVal = tipPct = peopleVal = 0;
+        update();
+      });
+    }
+
+  </script>
+  
+  <footer class="attribution">
+    Challenge by <a href="https://www.frontendmentor.io?ref=challenge">Frontend Mentor</a>. 
+    Coded by <a href="#">James Jeffrey</a>.
+  </footer>
+</body>
+</html>
